@@ -1,0 +1,39 @@
+#Results seem to converge on 0.166667, or (good guess) 1/6. Note that the probability output by this simulation is double that of my final (incorrect) answer, as this simulation only considers observer B being on the upper hemisphere (night time).
+
+set.seed(145235)
+ 
+ n_sims <- 10000000
+ count <- 0
+ 
+ for(i in 1:n_sims) {
+   theta_A <- runif(1, 0, 2*pi)
+   phi_A <- runif(1, 0, pi/2)
+   n_A <- c(sin(phi_A)*cos(theta_A), sin(phi_A)*sin(theta_A), cos(phi_A))
+   
+   stars <- matrix(NA, 6, 3)
+   for(j in 1:6) {
+     repeat {
+       star <- rnorm(3)
+       star <- star / sqrt(sum(star^2))
+       if(sum(n_A * star) > 0) break
+     }
+     stars[j,] <- star
+   }
+   
+   theta_B <- runif(1, 0, 2*pi)
+   phi_B <- runif(1, 0, pi/2)
+   n_B <- c(sin(phi_B)*cos(theta_B), sin(phi_B)*sin(theta_B), cos(phi_B))
+   
+   sees_all <- TRUE
+   for(j in 1:6) {
+     if(sum(n_B * stars[j,]) <= 0) {
+       sees_all <- FALSE
+       break
+     }
+   }
+   if(sees_all) count <- count + 1
+   
+   if(i %% 50000 == 0) cat(sprintf("%d/%d: %.7f\n", i, n_sims, count/i))
+ }
+ 
+ cat(sprintf("\nProbability: %.7f (%.7f%%)\n", count/n_sims, 100*count/n_sims))  
